@@ -24,7 +24,7 @@
   }
 }
 
-.projects-page__header {
+.page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -58,7 +58,7 @@
   margin: 0;
 }
 
-.create-project-form {
+.entity-form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -86,4 +86,17 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+/* A form control with an inline action beside it (e.g. the project form's Client dropdown +
+   "New client" quick-add button). */
+.field-with-action {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.field-with-action > .p-dropdown {
+  flex: 1;
+  min-width: 0;
 }

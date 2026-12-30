@@ -12,6 +12,8 @@ export default [
     route('projects', 'routes/projects.tsx'),
     route('projects/create', 'routes/projects.create.tsx'),
     route('projects/:id', 'routes/projects.$id.tsx'),
+    route('clients', 'routes/clients.tsx'),
+    route('clients/create', 'routes/clients.create.tsx'),
     route('admin/dashboard', 'routes/admin.dashboard.tsx'),
     route('admin/businesses', 'routes/admin.businesses.tsx'),
   ]),

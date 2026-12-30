@@ -55,6 +55,10 @@ business/tenant; all queries filter by that tenant.
   business-specific data, not just shared public retail pricing.
 
 ## PII encryption approach
+- **Status:** implemented for `CLIENTS` in `api/src/lib/pii.ts` (stored
+  format `v1:<iv>:<authTag>:<ciphertext>`; the version prefix leaves room
+  for key rotation). Subcontractor `phone_encrypted` doesn't use it yet.
+  Non-owner roles see masked values (`j•••@example.com`, `•••-•••-4567`).
 - **Method:** application-level encryption (AES-256-GCM via Node's
   built-in `crypto` module), not database-level (`pgcrypto`) or a full
   KMS/envelope-encryption setup. Application-level is the most
@@ -78,8 +82,10 @@ business/tenant; all queries filter by that tenant.
   data like emails are vulnerable to precomputed dictionary attacks).
   Lookups query the hash column with a normal equality match; the
   matched row's encrypted field is then decrypted for display/use.
-  Values are normalized (trimmed, lowercased) before hashing so
-  `John@X.com` and `john@x.com` match the same hash.
+  Values are normalized before hashing: emails are trimmed and
+  lowercased so `John@X.com` and `john@x.com` match the same hash;
+  phones are reduced to digits only so `(555) 123-4567` and
+  `555-123-4567` match.
 - **Matches real usage pattern:** clients are looked up by exact phone
   number or exact email pulled directly from a text, call, or email
   thread — never a partial/fuzzy fragment — so exact-match hash lookup
@@ -93,8 +99,9 @@ business/tenant; all queries filter by that tenant.
   it — searchable encryption schemes exist but are significantly more
   complex and are considered out of scope for this project's size.
 - **Key management (open item):** where `encryptionKey` and `hmacKey`
-  themselves live is still to be decided — environment variables are the
-  minimal starting point; a secrets manager is worth revisiting if this
+  themselves live is still to be decided — they currently come from the
+  `PII_ENCRYPTION_KEY`/`PII_HMAC_KEY` environment variables (the API
+  refuses to start without them) as the minimal starting point; a secrets manager is worth revisiting if this
   ever moves toward the V3 multi-business product vision.
 
 ## Internationalization / localization
