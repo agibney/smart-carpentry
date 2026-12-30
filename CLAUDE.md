@@ -21,8 +21,8 @@ Vue experience is already covered) and to learn agentic AI patterns.
   queried through the `scopedTo` helper in api/src/lib/tenant.ts — never
   hand-roll `eq(table.businessId, ...)`. `bid_line_items` and
   `project_subcontractors` are scoped transitively through their parent and
-  don't carry `business_id` themselves. `materials` is a shared pricing
-  catalog, deliberately not business-owned — no `business_id` at all.
+  don't carry `business_id` themselves. `materials` is also business-scoped
+  (each business keeps its own pricing catalog — see docs/requirements.md).
   `users.business_id` is nullable: null means a global (not business-scoped)
   user, per its `user_type` column. No login exists yet: every request
   resolves its business via the `resolveBusiness` middleware
@@ -40,7 +40,13 @@ Vue experience is already covered) and to learn agentic AI patterns.
 
 ## Conventions
 - Client PII fields (phone/email/address) are named *Encrypted — never
-  render or log raw values without going through the encryption helper
+  render or log raw values without going through the encryption helper,
+  api/src/lib/pii.ts (AES-256-GCM `encryptPii`/`decryptPii`, plus HMAC
+  `hashPii` for the `email_hash`/`phone_hash` exact-match lookup columns;
+  keys from `PII_ENCRYPTION_KEY`/`PII_HMAC_KEY`). The API decrypts for
+  the `owner` role and masks for everyone else, in one place:
+  `serializeClient` in api/src/routes/clients.ts. `*Encrypted`/`*Hash`
+  columns never leave the API.
 - Photos: private object storage, signed URLs only, no public links
 - Keep UI components thin; logic in loaders/actions/lib (React) or
   composables (Vue reference app)

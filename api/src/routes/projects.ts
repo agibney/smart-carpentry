@@ -110,13 +110,16 @@ router.get('/:id', async (req, res) => {
   const project = await db.query.projects.findFirst({
     where: scopedTo(projects.businessId, req.businessId, eq(projects.id, req.params.id)),
     with: {
-      // Never serialize the client's *Encrypted PII columns (see CLAUDE.md convention) —
-      // no encryption helper exists yet, so nothing raw should ship to the browser at all.
+      // Never serialize the client's *Encrypted/*Hash PII columns (see CLAUDE.md convention).
+      // Contact info is only exposed via GET /api/clients, which decrypts or masks it by role
+      // (routes/clients.ts serializeClient).
       client: {
         columns: {
           phoneEncrypted: false,
           emailEncrypted: false,
           addressEncrypted: false,
+          phoneHash: false,
+          emailHash: false,
         },
       },
     },

@@ -1,6 +1,6 @@
 // Sidebar menu per user type — see "Navigation/menu system" in docs/requirements.md for the
 // full planned structure. Only routes that actually exist are listed; add each remaining item
-// (Clients, Subcontractors, Materials, Settings, Users) as its page lands, rather than linking
+// (Subcontractors, Materials, Settings, Users) as its page lands, rather than linking
 // to dead or placeholder routes. Bids stay nested under individual projects, not top-level.
 
 export type MenuItem = {
@@ -19,7 +19,13 @@ export type MenuSection = {
 
 const businessMenu: MenuSection[] = [
   { label: 'Home', items: [{ label: 'Dashboard', icon: 'pi pi-fw pi-home', to: '/dashboard', end: true }] },
-  { label: 'Work', items: [{ label: 'Projects', icon: 'pi pi-fw pi-briefcase', to: '/projects' }] },
+  {
+    label: 'Work',
+    items: [
+      { label: 'Projects', icon: 'pi pi-fw pi-briefcase', to: '/projects' },
+      { label: 'Clients', icon: 'pi pi-fw pi-users', to: '/clients' },
+    ],
+  },
 ]
 
 const globalAdminMenu: MenuSection[] = [

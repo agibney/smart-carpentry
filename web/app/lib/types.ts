@@ -12,13 +12,34 @@ export const BID_STATUSES = ['draft', 'sent', 'accepted', 'rejected'] as const
 
 export type BidStatus = (typeof BID_STATUSES)[number]
 
+export const PREFERRED_LANGUAGES = [
+  { label: 'English', value: 'en' },
+  { label: 'Spanish', value: 'es' },
+] as const
+
+export type PreferredLanguage = (typeof PREFERRED_LANGUAGES)[number]['value']
+
 export interface Client {
   id: string
   name: string
+  // Already decrypted (owner) or masked (everyone else) by the API — see
+  // api/src/routes/clients.ts serializeClient. The raw *Encrypted/*Hash columns never reach
+  // the browser, so never try to decrypt these client-side.
+  phone: string | null
+  email: string | null
+  address: string | null
   notes: string | null
+  preferredLanguage: PreferredLanguage | null
   createdAt: string
-  // *Encrypted PII columns (phone/email/address) are intentionally omitted: the API never
-  // serializes them (see CLAUDE.md convention).
+}
+
+export interface CreateClientInput {
+  name: string
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  notes?: string | null
+  preferredLanguage?: PreferredLanguage | null
 }
 
 export interface Project {

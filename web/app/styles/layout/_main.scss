@@ -17,9 +17,17 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-a {
+// Excludes .p-button: PrimeReact 10.9's theme CSS sits inside `@layer primereact`, and an
+// unlayered rule always beats a layered one regardless of specificity — so a bare `a` color
+// here overrode the theme's button text color on every LinkButton (components/link-button.tsx,
+// an <a> styled as a button), leaving primary-colored text on a primary-colored background.
+a:not(.p-button) {
     text-decoration: none;
     color: var(--primary-color);
+}
+
+a.p-button {
+    text-decoration: none;
 }
 
 .layout-wrapper {

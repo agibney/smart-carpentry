@@ -24,7 +24,7 @@ export default function ProjectsIndex({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="projects-page">
-      <div className="projects-page__header">
+      <div className="page-header">
         <h1>Projects</h1>
         <LinkButton to="/projects/create" label="New Project" icon="pi pi-plus" />
       </div>

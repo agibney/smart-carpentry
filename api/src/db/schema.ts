@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, timestamp, date, numeric } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, text, timestamp, date, numeric, index } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
 // Tenant root. Every business-owned table below carries a business_id FK — see
@@ -53,10 +53,19 @@ export const clients = pgTable('clients', {
   phoneEncrypted: text('phone_encrypted'),
   emailEncrypted: text('email_encrypted'),
   addressEncrypted: text('address_encrypted'),
+  // Keyed HMAC-SHA256 of the normalized email/phone (api/src/lib/pii.ts hashPii) — the
+  // encrypted columns use a random IV, so these are what exact-match lookup queries against.
+  // No address hash: address is display-only (docs/requirements.md "PII encryption approach").
+  emailHash: text('email_hash'),
+  phoneHash: text('phone_hash'),
   notes: text('notes'),
   preferredLanguage: text('preferred_language'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
-})
+}, (table) => [
+  // Not unique — two clients (e.g. a household) can legitimately share a phone or email.
+  index('clients_business_email_hash_idx').on(table.businessId, table.emailHash),
+  index('clients_business_phone_hash_idx').on(table.businessId, table.phoneHash),
+])
 
 // Kept in sync by hand with web/app/lib/types.ts's PROJECT_STATUSES (same deliberate
 // non-sharing as that file's own header comment: the frontend depends on the wire
